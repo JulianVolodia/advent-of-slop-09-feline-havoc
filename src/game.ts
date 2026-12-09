@@ -187,9 +187,8 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
 
   const { cat, level } = g;
 
-  // Hiding: hold Down while standing on the floor inside a present.
-  const onFloorBefore = cat.grounded && Math.abs(cat.y - FLOOR) < EPS;
-  cat.hidden = input.down && onFloorBefore && presentAt(level, cat.x) !== null;
+  // Hiding: hold Down while standing on any chain or on the floor. The cat crouches out of sight.
+  cat.hidden = input.down && cat.grounded;
 
   // Walking.
   const dir = cat.hidden ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -250,9 +249,8 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
   }
   g.people = g.people.filter((p) => p.x > -ENTRY_MARGIN - 50 && p.x < W + ENTRY_MARGIN + 50);
 
-  // Spotted: on the floor, not hidden, and a person passes right by.
-  const onFloor = cat.grounded && Math.abs(cat.y - FLOOR) < EPS;
-  if (onFloor && !cat.hidden) {
+  // Spotted: anywhere, not hidden, and a person passes right by.
+  if (!cat.hidden) {
     const spotter = g.people.find((p) => !p.grab && Math.abs(p.x - cat.x) < SPOT_RANGE);
     if (spotter) {
       spotter.grab = true;

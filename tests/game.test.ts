@@ -60,7 +60,7 @@ test('a person passing does not catch the cat while it hides in a present', () =
   assert.equal(g.phase, 'playing');
 });
 
-test('a cat up on a chain is out of reach of people passing below', () => {
+test('a cat up on a chain is caught too when a person passes and it is not hidden', () => {
   const g = newGame(0);
   g.spawnIn = 999;
   const chain = level0.garlands[0]!;
@@ -69,6 +69,19 @@ test('a cat up on a chain is out of reach of people passing below', () => {
   g.cat.grounded = true;
   g.people.push({ x: g.cat.x, dir: 1, speed: 80, coat: '#000', phase: 0, grab: false });
   step(g, none, false, 0.01);
+  assert.equal(g.phase, 'caught');
+});
+
+test('a cat hiding on a chain is not caught', () => {
+  const g = newGame(0);
+  g.spawnIn = 999;
+  const chain = level0.garlands[0]!;
+  g.cat.x = (chain.x1 + chain.x2) / 2;
+  g.cat.y = chain.y;
+  g.cat.grounded = true;
+  g.people.push({ x: g.cat.x, dir: 1, speed: 80, coat: '#000', phase: 0, grab: false });
+  step(g, { ...none, down: true }, false, 0.01);
+  assert.equal(g.cat.hidden, true);
   assert.equal(g.phase, 'playing');
 });
 

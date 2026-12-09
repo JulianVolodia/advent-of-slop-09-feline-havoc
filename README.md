@@ -2,13 +2,13 @@
 
 A platform game for [Advent of AI Slop](https://advent-of-slop.quesma.com), day 9 (feline havoc). The cat walks along
 paper chains and pops the baubles (bombki) hanging on them. People walk past in the foreground, showing only their torso
-and arms. Hide behind a present while they pass; if they spot the cat on the floor, they grab it and the game ends.
+and arms. Hide while they pass; if they spot the cat anywhere, on a chain or on the floor, they grab it and the game ends.
 
 ## Keys
 
 - `←` `→` or `A` `D`: walk
 - `Space`, `↑` or `W`: jump
-- `↓` or `S` (hold): hide, when standing inside a present
+- `↓` or `S` (hold): hide, on a chain or on the floor; a cat hiding outside a present shows as a faint outline
 - `Enter`: start, or continue after a level or a game over
 
 Clear a level by popping every bauble. Each level has more people, and they walk faster.

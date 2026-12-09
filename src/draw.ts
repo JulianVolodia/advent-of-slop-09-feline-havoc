@@ -20,9 +20,9 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   for (const b of g.baubles) if (!b.popped) drawBauble(ctx, b, g.time);
   for (const p of g.particles) drawParticle(ctx, p);
   // While someone is grabbing the cat it is drawn over them; otherwise the people walk in front of it.
-  if (g.phase !== 'caught') drawCat(ctx, g.cat, g.time);
+  if (g.phase !== 'caught') drawCat(ctx, g.cat, g.time, catAlpha(g));
   for (const p of g.people) drawPerson(ctx, p, g.cat, g.phase === 'caught');
-  if (g.phase === 'caught') drawCat(ctx, g.cat, g.time);
+  if (g.phase === 'caught') drawCat(ctx, g.cat, g.time, 1);
   const edge = incomingEdge(g);
   if (edge !== null && g.phase === 'playing') drawWarning(ctx, edge, g.time);
 }
@@ -170,13 +170,20 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle): void {
 }
 
 // The cat: a walk cycle from the legs and the tail; facing follows the direction it moved last.
-function drawCat(ctx: CanvasRenderingContext2D, c: Cat, t: number): void {
-  if (c.hidden) return;
+// Hidden in a present the cat is not drawn (only its peeking head is). Hidden anywhere else it shows as a faint outline.
+function catAlpha(g: Game): number {
+  if (!g.cat.hidden) return 1;
+  return presentAt(g.level, g.cat.x) !== null ? 0 : 0.3;
+}
+
+function drawCat(ctx: CanvasRenderingContext2D, c: Cat, t: number, alpha: number): void {
+  if (alpha <= 0) return;
   const f = c.facing;
   const swing = c.moving ? Math.sin(c.walk) : 0;
   const airborne = !c.grounded;
 
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.translate(c.x, c.y);
   ctx.lineCap = 'round';
 
