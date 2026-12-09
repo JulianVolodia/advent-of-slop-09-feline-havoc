@@ -1,5 +1,5 @@
 // Everything on the canvas. The rules live in game.ts; this only shows them.
-import { FLOOR, type Garland, type Level } from './levels.ts';
+import { FLOOR, type Garland, type Level, type Theme } from './levels.ts';
 import { H, W, type Bauble, type Cat, type Game, type Particle, type Person, incomingEdge, pick, presentAt } from './game.ts';
 
 const ORANGE = '#e9913f';
@@ -13,8 +13,8 @@ const PEOPLE_TOP = H - 300;
 
 export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   ctx.clearRect(0, 0, W, H);
-  drawWall(ctx, g.time);
-  drawFloor(ctx);
+  drawRoom(ctx, g.level.theme, g.time);
+  drawFloor(ctx, g.level.theme);
   drawPresents(ctx, g.level, g.cat);
   for (const garland of g.level.garlands) drawGarland(ctx, garland);
   for (const b of g.baubles) if (!b.popped) drawBauble(ctx, b, g.time);
@@ -27,15 +27,16 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   if (edge !== null && g.phase === 'playing') drawWarning(ctx, edge, g.time);
 }
 
-function drawWall(ctx: CanvasRenderingContext2D, t: number): void {
+// The room: the wall in the level's colours, its furniture, and the snow outside the window.
+function drawRoom(ctx: CanvasRenderingContext2D, theme: Theme, t: number): void {
   const grd = ctx.createLinearGradient(0, 0, 0, FLOOR);
-  grd.addColorStop(0, '#1c2a4d');
-  grd.addColorStop(1, '#3a2a55');
+  grd.addColorStop(0, theme.wallTop);
+  grd.addColorStop(1, theme.wallBottom);
   ctx.fillStyle = grd;
   ctx.fillRect(0, 0, W, FLOOR);
 
   // Wallpaper dots.
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+  ctx.fillStyle = theme.dots;
   for (let y = 24; y < FLOOR; y += 48) {
     for (let x = 24 + ((y / 48) % 2) * 24; x < W; x += 48) {
       ctx.beginPath();
@@ -44,20 +45,119 @@ function drawWall(ctx: CanvasRenderingContext2D, t: number): void {
     }
   }
 
-  // A window with the night outside.
-  ctx.fillStyle = '#0a1230';
-  ctx.fillRect(400, 36, 180, 150);
-  ctx.strokeStyle = '#5b4a7a';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(400, 36, 180, 150);
-  ctx.beginPath();
-  ctx.moveTo(490, 36);
-  ctx.lineTo(490, 186);
-  ctx.moveTo(400, 111);
-  ctx.lineTo(580, 111);
-  ctx.stroke();
+  if (theme.room === 'parlour') drawParlour(ctx, t);
+  if (theme.room === 'hall') drawHall(ctx);
+  if (theme.room === 'attic') drawAttic(ctx);
 
   drawSnow(ctx, t);
+}
+
+// Parlour: a window with the night outside, and a brick fireplace with a flickering fire.
+function drawParlour(ctx: CanvasRenderingContext2D, t: number): void {
+  drawWindow(ctx, 400, 36, 180, 150, '#5b4a7a');
+
+  const fx = 640;
+  const fy = 300;
+  ctx.fillStyle = '#5a2e26';
+  ctx.fillRect(fx, fy, 120, FLOOR - fy);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+  for (let y = fy + 12; y < FLOOR; y += 16) ctx.fillRect(fx, y, 120, 2);
+  // Mantel.
+  ctx.fillStyle = '#e7d3b0';
+  ctx.fillRect(fx - 10, fy - 10, 140, 12);
+  // Firebox with a flame that moves.
+  ctx.fillStyle = '#1a0e0a';
+  ctx.fillRect(fx + 20, fy + 70, 80, FLOOR - fy - 70);
+  const flick = 1 + Math.sin(t * 9) * 0.08;
+  ctx.fillStyle = '#f39c12';
+  ctx.beginPath();
+  ctx.ellipse(fx + 60, FLOOR - 10, 26 * flick, 40 * flick, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f9e27a';
+  ctx.beginPath();
+  ctx.ellipse(fx + 60, FLOOR - 6, 12 * flick, 22 * flick, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Hall: wainscot panels along the bottom, and two framed paintings.
+function drawHall(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.fillRect(0, FLOOR - 110, W, 110);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 3;
+  for (let x = 20; x < W; x += 120) ctx.strokeRect(x, FLOOR - 96, 92, 72);
+
+  drawPainting(ctx, 60, 50, 110, 80, '#c0392b', '#f5b041');
+  drawPainting(ctx, 760, 40, 130, 90, '#1f618d', '#a9dfbf');
+}
+
+// Attic: sloping beams and a round window, with a bare bulb hanging from the roof.
+function drawAttic(ctx: CanvasRenderingContext2D): void {
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(0, 60);
+  ctx.lineTo(260, 0);
+  ctx.moveTo(W, 60);
+  ctx.lineTo(W - 260, 0);
+  ctx.stroke();
+
+  ctx.fillStyle = '#0a1230';
+  ctx.beginPath();
+  ctx.arc(480, 110, 52, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#6b5a45';
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(480, 110 - 52);
+  ctx.lineTo(480, 110 + 52);
+  ctx.moveTo(480 - 52, 110);
+  ctx.lineTo(480 + 52, 110);
+  ctx.stroke();
+
+  // Bulb on a cord, with a warm glow.
+  ctx.strokeStyle = '#2a2a2a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(180, 0);
+  ctx.lineTo(180, 70);
+  ctx.stroke();
+  const glow = ctx.createRadialGradient(180, 84, 4, 180, 84, 120);
+  glow.addColorStop(0, 'rgba(255, 220, 140, 0.45)');
+  glow.addColorStop(1, 'rgba(255, 220, 140, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(60, 0, 240, 210);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.arc(180, 84, 11, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawWindow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frame: string): void {
+  ctx.fillStyle = '#0a1230';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = frame;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(x, y, w, h);
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y);
+  ctx.lineTo(x + w / 2, y + h);
+  ctx.moveTo(x, y + h / 2);
+  ctx.lineTo(x + w, y + h / 2);
+  ctx.stroke();
+}
+
+function drawPainting(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, a: string, b: string): void {
+  ctx.fillStyle = '#c9a227';
+  ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
+  ctx.fillStyle = a;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = b;
+  ctx.beginPath();
+  ctx.arc(x + w * 0.65, y + h * 0.4, h * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x + w * 0.15, y + h * 0.6, w * 0.5, h * 0.2);
 }
 
 function drawSnow(ctx: CanvasRenderingContext2D, t: number): void {
@@ -71,12 +171,18 @@ function drawSnow(ctx: CanvasRenderingContext2D, t: number): void {
   }
 }
 
-function drawFloor(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = '#8a5530';
+// Floor: wooden planks for the parlour and the attic, grey tiles for the hall.
+function drawFloor(ctx: CanvasRenderingContext2D, theme: Theme): void {
+  ctx.fillStyle = theme.floor;
   ctx.fillRect(0, FLOOR, W, H - FLOOR);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  for (let x = 0; x < W; x += 70) ctx.fillRect(x, FLOOR + 6, 2, H - FLOOR);
-  ctx.fillStyle = '#5e3a1f';
+  if (theme.room === 'hall') {
+    for (let x = 0; x < W; x += 80) ctx.fillRect(x, FLOOR + 6, 2, H - FLOOR);
+    for (let y = FLOOR + 40; y < H; y += 40) ctx.fillRect(0, y, W, 2);
+  } else {
+    for (let x = 0; x < W; x += 70) ctx.fillRect(x, FLOOR + 6, 2, H - FLOOR);
+  }
+  ctx.fillStyle = theme.floorDark;
   ctx.fillRect(0, FLOOR, W, 4);
 }
 

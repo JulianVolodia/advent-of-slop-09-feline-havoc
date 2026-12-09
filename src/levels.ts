@@ -1,12 +1,23 @@
-// The levels: where the paper chains hang, where the presents stand to hide behind, and how often people walk past.
-// Coordinates are in the 960 by 540 play area. A garland's y is the height of its top edge, where the cat stands.
+// The levels: where the paper chains hang, where the presents stand to hide behind, how often people walk past,
+// and what the room looks like. Coordinates are in the 960 by 540 play area. A garland's y is the height of its top
+// edge, where the cat stands.
 
 export const FLOOR = 470;
 
 export type Garland = { x1: number; x2: number; y: number };
 export type Present = { x: number; w: number };
+// What the room is furnished with: the wall and floor colours, and the piece of furniture that makes it recognisable.
+export type Theme = {
+  wallTop: string;
+  wallBottom: string;
+  dots: string;
+  floor: string;
+  floorDark: string;
+  room: 'parlour' | 'hall' | 'attic';
+};
 export type Level = {
   name: string;
+  theme: Theme;
   garlands: readonly Garland[];
   presents: readonly Present[];
   // Seconds between two people walking past: from, to.
@@ -18,6 +29,14 @@ export type Level = {
 export const LEVELS: readonly Level[] = [
   {
     name: 'Parlour / Salon',
+    theme: {
+      wallTop: '#4a2430',
+      wallBottom: '#7a3d35',
+      dots: 'rgba(255, 220, 180, 0.07)',
+      floor: '#8a5530',
+      floorDark: '#5e3a1f',
+      room: 'parlour',
+    },
     garlands: [
       { x1: 60, x2: 300, y: 380 },
       { x1: 380, x2: 640, y: 300 },
@@ -34,6 +53,14 @@ export const LEVELS: readonly Level[] = [
   },
   {
     name: 'Crowded hall / Zatłoczony hol',
+    theme: {
+      wallTop: '#1d3b4f',
+      wallBottom: '#2f5e6e',
+      dots: 'rgba(200, 240, 255, 0.06)',
+      floor: '#7d8b94',
+      floorDark: '#5d6a73',
+      room: 'hall',
+    },
     garlands: [
       { x1: 40, x2: 260, y: 400 },
       { x1: 300, x2: 560, y: 330 },
@@ -51,6 +78,14 @@ export const LEVELS: readonly Level[] = [
   },
   {
     name: 'Attic / Strych',
+    theme: {
+      wallTop: '#262223',
+      wallBottom: '#3f3428',
+      dots: 'rgba(255, 255, 255, 0.03)',
+      floor: '#4f3a26',
+      floorDark: '#33241a',
+      room: 'attic',
+    },
     garlands: [
       { x1: 70, x2: 250, y: 410 },
       { x1: 270, x2: 470, y: 330 },
