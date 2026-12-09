@@ -1,6 +1,7 @@
 import './style.css';
 import { draw } from './draw.ts';
 import { H, W, type Game, type Input, baublesLeft, newGame, step } from './game.ts';
+import { FLOOR } from './levels.ts';
 
 const BEST_KEY = 'feline-havoc-best';
 const LEFT = ['ArrowLeft', 'KeyA'];
@@ -175,6 +176,19 @@ function syncHud(g: Game): void {
   hudScore.textContent = `Score / Wynik: ${g.score} · Best / Najlepszy: ${Math.max(bestThisRun, g.score)}`;
 }
 
+// The first time the cat hides above the floor, on a chain, a red stamp appears. It is shown once per visit to the page.
+const stamp = need<HTMLElement>('#stamp');
+let stampShown = false;
+function checkStamp(g: Game): void {
+  if (stampShown || g.phase !== 'playing') return;
+  if (!g.cat.hidden || Math.abs(g.cat.y - FLOOR) < 0.5) return;
+  stampShown = true;
+  stamp.hidden = false;
+  window.setTimeout(() => {
+    stamp.hidden = true;
+  }, 2600);
+}
+
 let last = performance.now();
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -182,6 +196,7 @@ function frame(now: number): void {
   step(game, input, jumpPressed, dt);
   jumpPressed = false;
   draw(ctx, game);
+  checkStamp(game);
   syncOverlay(game);
   syncHud(game);
   requestAnimationFrame(frame);
