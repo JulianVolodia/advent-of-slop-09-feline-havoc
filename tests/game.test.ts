@@ -105,7 +105,7 @@ test('on a level without boxes a cat hiding on a chain is not caught', () => {
   assert.equal(g.phase, 'playing');
 });
 
-test('on level 1 holding down does not hide the cat: only the box does', () => {
+test('on the first level holding down on a chain fades the cat out', () => {
   const g = newGame(0);
   g.spawnIn = 999;
   const chain = level0.garlands[0]!;
@@ -113,7 +113,7 @@ test('on level 1 holding down does not hide the cat: only the box does', () => {
   g.cat.y = chain.y;
   g.cat.grounded = true;
   step(g, { ...none, down: true }, false, 0.01);
-  assert.equal(g.cat.hidden, false);
+  assert.equal(g.cat.hidden, true);
 });
 
 test('touching a bauble pops it and adds points', () => {
@@ -209,12 +209,14 @@ test('standing on the X on level 2 starts a five second disco in which nobody sp
   assert.equal(g.phase, 'caught');
 });
 
-test('on level 1 holding down hides the cat on the floor', () => {
-  const g = newGame(0);
-  g.spawnIn = 999;
-  g.cat.x = 500;
-  g.cat.y = FLOOR;
-  g.cat.grounded = true;
-  step(g, { ...none, down: true }, false, 0.01);
-  assert.equal(g.cat.hidden, true);
+test('holding down on the floor does not hide the cat on any level', () => {
+  for (const index of [0, 1, 2]) {
+    const g = newGame(index);
+    g.spawnIn = 999;
+    g.cat.x = 500;
+    g.cat.y = FLOOR;
+    g.cat.grounded = true;
+    step(g, { ...none, down: true }, false, 0.01);
+    assert.equal(g.cat.hidden, false, `level ${index}`);
+  }
 });

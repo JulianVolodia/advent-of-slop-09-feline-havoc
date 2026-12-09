@@ -8,7 +8,7 @@ and arms. Hide while they pass; if they spot the cat anywhere, on a chain or on 
 
 - `←` `→` or `A` `D`: walk
 - `Space`, `↑` or `W`: jump
-- `↓` or `S` (hold): hide, and the cat fades out (greyed). On the first level this works on the floor only: on the chains, walk off the end of a chain above a present to drop into it; it hides inside, and a jump gets it out
+- `↓` or `S` (hold) on a chain: the cat fades out (greyed). On the first level, walk off the end of a chain above a present to drop into it; it hides inside, and a jump gets it out. Holding ↓ on the floor does nothing
 - `Enter`: start, or continue after a level or a game over
 
 Clear a level by popping every bauble. Each level has more people, and they walk faster.
