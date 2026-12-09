@@ -68,13 +68,14 @@ export const LEVELS: readonly Level[] = [
       floorDark: '#5d6a73',
       room: 'hall',
     },
-    // Two rows: a long low one across the hall, and two short ones above it to jump up to.
+    // Three rows: a long low one across the hall, two short ones above it, and one more at the top to jump up to.
     garlands: [
       { x1: 30, x2: 300, y: 400 },
       { x1: 360, x2: 600, y: 400 },
       { x1: 660, x2: 930, y: 400 },
       { x1: 180, x2: 420, y: 305 },
       { x1: 520, x2: 780, y: 305 },
+      { x1: 560, x2: 800, y: 200 },
     ],
     presents: [
       { x: 120, w: 70 },
