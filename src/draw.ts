@@ -353,9 +353,10 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle): void {
 }
 
 // The cat: a walk cycle from the legs and the tail; facing follows the direction it moved last.
-// Hidden, the cat is not drawn at all: it has really vanished. In a box only its peeking head shows.
+// Hidden on a chain or the floor, the cat is greyed out (faint). In a box it is not drawn: only its peeking head shows.
 function catAlpha(g: Game): number {
-  return g.cat.hidden ? 0 : 1;
+  if (!g.cat.hidden) return 1;
+  return g.cat.inBox ? 0 : 0.3;
 }
 
 function drawCat(ctx: CanvasRenderingContext2D, c: Cat, t: number, alpha: number): void {

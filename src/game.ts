@@ -262,8 +262,9 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
     cat.grounded = false;
     cat.vy = -JUMP_SPEED;
   }
-  // Hiding: hold Down while standing on a chain or on the floor, and the cat vanishes. In a box it stays hidden.
-  cat.hidden = cat.inBox || (input.down && cat.grounded);
+  // Hiding: hold Down while standing on a chain or on the floor, and the cat fades out. Not on a level with boxes,
+  // where the box is the only place to hide. In a box it stays hidden.
+  cat.hidden = cat.inBox || (input.down && cat.grounded && !level.boxes);
 
   // Walking.
   const dir = cat.hidden ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
