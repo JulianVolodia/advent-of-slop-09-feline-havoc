@@ -50,7 +50,53 @@ export type Game = {
   caughtT: number;
   grabber: Person | null;
   time: number;
+  confetti: Confetti[];
 };
+
+// Pieces of paper that fall after the last level, until the player plays again.
+export type Confetti = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vr: number;
+  wobble: number;
+  color: string;
+  w: number;
+  h: number;
+};
+
+const CONFETTI_COLORS = ['#e74c3c', '#f4d03f', '#3498db', '#2ecc71', '#ff7eb6', '#9b59b6', '#ffffff'];
+const CONFETTI_RATE = 60;
+
+function spawnConfetti(g: Game): void {
+  g.confetti.push({
+    x: Math.random() * W,
+    y: -20 - Math.random() * 40,
+    vx: (Math.random() - 0.5) * 60,
+    vy: 110 + Math.random() * 110,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 8,
+    wobble: Math.random() * Math.PI * 2,
+    color: pick(CONFETTI_COLORS, Math.floor(Math.random() * CONFETTI_COLORS.length)),
+    w: 8 + Math.random() * 6,
+    h: 4 + Math.random() * 4,
+  });
+}
+
+// A steady shower: about CONFETTI_RATE pieces a second, and pieces that fall off the bottom are removed.
+function updateConfetti(g: Game, dt: number): void {
+  const count = Math.floor(CONFETTI_RATE * dt + Math.random());
+  for (let i = 0; i < count; i++) spawnConfetti(g);
+  for (const c of g.confetti) {
+    c.wobble += dt * 4;
+    c.x += (c.vx + Math.sin(c.wobble) * 40) * dt;
+    c.y += c.vy * dt;
+    c.rot += c.vr * dt;
+  }
+  g.confetti = g.confetti.filter((c) => c.y < H + 20);
+}
 
 export function pick<T>(list: readonly T[], i: number): T {
   return list[i % list.length] as T;
@@ -113,6 +159,7 @@ export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing')
     caughtT: 0,
     grabber: null,
     time: 0,
+    confetti: [],
   };
 }
 
@@ -179,6 +226,7 @@ function updateCaught(g: Game, dt: number): void {
 export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): void {
   g.time += dt;
   updateParticles(g, dt);
+  if (g.phase === 'won') updateConfetti(g, dt);
   if (g.phase === 'caught') {
     updateCaught(g, dt);
     return;

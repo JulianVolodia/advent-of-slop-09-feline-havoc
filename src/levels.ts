@@ -61,12 +61,13 @@ export const LEVELS: readonly Level[] = [
       floorDark: '#5d6a73',
       room: 'hall',
     },
+    // Two rows: a long low one across the hall, and two short ones above it to jump up to.
     garlands: [
-      { x1: 40, x2: 260, y: 400 },
-      { x1: 300, x2: 560, y: 330 },
-      { x1: 500, x2: 700, y: 250 },
-      { x1: 640, x2: 800, y: 170 },
-      { x1: 760, x2: 930, y: 300 },
+      { x1: 30, x2: 300, y: 400 },
+      { x1: 360, x2: 600, y: 400 },
+      { x1: 660, x2: 930, y: 400 },
+      { x1: 180, x2: 420, y: 305 },
+      { x1: 520, x2: 780, y: 305 },
     ],
     presents: [
       { x: 120, w: 70 },
@@ -86,12 +87,14 @@ export const LEVELS: readonly Level[] = [
       floorDark: '#33241a',
       room: 'attic',
     },
+    // A zigzag up the attic: short chains alternating left and right, climbing to the top.
     garlands: [
-      { x1: 70, x2: 250, y: 410 },
-      { x1: 270, x2: 470, y: 330 },
-      { x1: 450, x2: 640, y: 250 },
-      { x1: 620, x2: 780, y: 180 },
-      { x1: 740, x2: 920, y: 270 },
+      { x1: 60, x2: 200, y: 400 },
+      { x1: 300, x2: 440, y: 320 },
+      { x1: 60, x2: 200, y: 240 },
+      { x1: 300, x2: 440, y: 160 },
+      { x1: 520, x2: 700, y: 240 },
+      { x1: 740, x2: 900, y: 330 },
     ],
     presents: [
       { x: 80, w: 60 },

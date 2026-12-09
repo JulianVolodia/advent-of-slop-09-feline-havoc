@@ -117,3 +117,34 @@ test('the score carries into the next level', () => {
   assert.equal(next.score, 110);
   assert.equal(next.phase, 'playing');
 });
+
+test('every chain in every level can be reached from the floor', () => {
+  // A jump goes up about 114 px and clears a gap of about 120 px sideways. The cat can also drop to any lower surface.
+  const maxUp = 114;
+  const maxGap = 120;
+  for (const level of LEVELS) {
+    const nodes = [{ y: FLOOR, x1: 0, x2: 960 }, ...level.garlands];
+    const seen = new Set<number>([0]);
+    const queue = [0];
+    while (queue.length > 0) {
+      const a = nodes[queue.shift()!]!;
+      nodes.forEach((b, j) => {
+        if (seen.has(j)) return;
+        const gap = Math.max(b.x1 - a.x2, a.x1 - b.x2, 0);
+        const reach = b.y > a.y || (a.y - b.y <= maxUp);
+        if (gap <= maxGap && reach) {
+          seen.add(j);
+          queue.push(j);
+        }
+      });
+    }
+    assert.equal(seen.size, nodes.length, `not every chain is reachable in ${level.name}`);
+  }
+});
+
+test('the win screen keeps confetti falling until a new game starts', () => {
+  const g = newGame(2, 0, 'won');
+  for (let i = 0; i < 200; i++) step(g, none, false, 0.02);
+  assert.ok(g.confetti.length > 0);
+  assert.equal(g.phase, 'won');
+});

@@ -108,6 +108,40 @@ canvas.addEventListener('click', () => {
   if (canAdvance(game)) advance();
 });
 
+// A short fanfare, played once when the last level is done. Browsers only let audio start after a key press, and
+// reaching this screen takes one.
+let audio: AudioContext | null = null;
+function playFanfare(): void {
+  try {
+    audio ??= new AudioContext();
+  } catch {
+    return;
+  }
+  const ctx = audio;
+  const notes: Array<[number, number]> = [
+    [523.25, 0.2],
+    [523.25, 0.2],
+    [523.25, 0.2],
+    [659.25, 0.5],
+    [587.33, 0.2],
+    [659.25, 0.9],
+  ];
+  let t = ctx.currentTime + 0.05;
+  for (const [freq, len] of notes) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + len + 0.05);
+    t += len;
+  }
+}
+
 function overlayKey(g: Game): string | null {
   if (g.phase === 'title') return 'title';
   if (g.phase === 'levelDone') return 'levelDone';
@@ -125,6 +159,7 @@ function syncOverlay(g: Game): void {
     section.hidden = section.dataset.key !== key;
   }
   if (key === 'levelDone') need<HTMLElement>('#level-score').textContent = String(g.score);
+  if (key === 'won') playFanfare();
   if (key === 'caught' || key === 'won') {
     bestThisRun = saveBest(g.score);
     const scoreEl = key === 'caught' ? caughtScore : wonScore;

@@ -1,6 +1,6 @@
 // Everything on the canvas. The rules live in game.ts; this only shows them.
 import { FLOOR, type Garland, type Level, type Theme } from './levels.ts';
-import { H, W, type Bauble, type Cat, type Game, type Particle, type Person, incomingEdge, pick, presentAt } from './game.ts';
+import { H, W, type Bauble, type Cat, type Confetti, type Game, type Particle, type Person, incomingEdge, pick, presentAt } from './game.ts';
 
 const ORANGE = '#e9913f';
 const ORANGE_DARK = '#b5612a';
@@ -25,6 +25,83 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   if (g.phase === 'caught') drawCat(ctx, g.cat, g.time, 1);
   const edge = incomingEdge(g);
   if (edge !== null && g.phase === 'playing') drawWarning(ctx, edge, g.time);
+  if (g.phase === 'won') {
+    drawTrumpets(ctx, g.time);
+    for (const c of g.confetti) drawConfetti(ctx, c);
+  }
+}
+
+// Two trumpets, one at each side, with the bells turned towards the middle.
+function drawTrumpets(ctx: CanvasRenderingContext2D, t: number): void {
+  const bob = Math.sin(t * 6) * 4;
+  const pulse = 1 + Math.max(0, Math.sin(t * 6)) * 0.04;
+  drawTrumpet(ctx, 20, 170 + bob, 0.75 * pulse, -0.12);
+  ctx.save();
+  ctx.translate(W, 0);
+  ctx.scale(-1, 1);
+  drawTrumpet(ctx, 20, 170 - bob, 0.75 * pulse, -0.12);
+  ctx.restore();
+}
+
+// One trumpet in its own frame: the mouthpiece at (0, 0), the bell pointing right.
+function drawTrumpet(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, tilt: number): void {
+  const gold = '#d4ac0d';
+  const brass = '#f4d03f';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(scale, scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // The tube, with a loop under the valves.
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(-4, 0);
+  ctx.lineTo(150, 0);
+  ctx.stroke();
+  ctx.strokeStyle = brass;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-4, -2);
+  ctx.lineTo(150, -2);
+  ctx.stroke();
+
+  // Valves.
+  ctx.fillStyle = gold;
+  for (const vx of [70, 84, 98]) ctx.fillRect(vx, -22, 8, 20);
+  ctx.fillStyle = brass;
+  for (const vx of [70, 84, 98]) ctx.fillRect(vx, -26, 8, 5);
+
+  // The bell, flaring to the right.
+  ctx.fillStyle = gold;
+  ctx.beginPath();
+  ctx.moveTo(150, -6);
+  ctx.lineTo(220, -40);
+  ctx.quadraticCurveTo(232, 0, 220, 40);
+  ctx.lineTo(150, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = brass;
+  ctx.beginPath();
+  ctx.ellipse(220, 0, 6, 40, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The mouthpiece.
+  ctx.fillStyle = '#8a6d0b';
+  ctx.fillRect(-14, -6, 14, 12);
+  ctx.restore();
+}
+
+function drawConfetti(ctx: CanvasRenderingContext2D, c: Confetti): void {
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(c.rot);
+  ctx.scale(1, Math.cos(c.wobble));
+  ctx.fillStyle = c.color;
+  ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+  ctx.restore();
 }
 
 // The room: the wall in the level's colours, its furniture, and the snow outside the window.
