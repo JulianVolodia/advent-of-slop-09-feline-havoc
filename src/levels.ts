@@ -22,7 +22,7 @@ export type Level = {
   presents: readonly Present[];
   // On a level with boxes the cat can drop from a chain into a present and hide inside it. Otherwise presents are only decoration.
   boxes: boolean;
-  // A spot on the floor marked with an X. Standing on it wakes a hidden disco ball, once per run.
+  // A switch on the floor. Standing on it presses it and wakes a hidden disco ball, once per run.
   secret: { x: number } | null;
   // Seconds between two people walking past: from, to.
   peopleDelay: readonly [number, number];

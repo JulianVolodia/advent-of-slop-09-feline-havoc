@@ -15,7 +15,7 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   ctx.clearRect(0, 0, W, H);
   drawRoom(ctx, g.level.theme, g.time);
   drawFloor(ctx, g.level.theme);
-  if (g.level.secret) drawSecretX(ctx, g.level.secret.x);
+  if (g.level.secret) drawSwitch(ctx, g.level.secret.x, g.discoDone, g.time);
   drawPresents(ctx, g.level, g.cat);
   for (const garland of g.level.garlands) drawGarland(ctx, garland);
   for (const b of g.baubles) if (!b.popped) drawBauble(ctx, b, g.time);
@@ -521,20 +521,25 @@ function drawPerson(
   }
 }
 
-// The X on the floor, with the disco ball hidden under it.
-function drawSecretX(ctx: CanvasRenderingContext2D, x: number): void {
-  const cy = FLOOR + 28;
-  const s = 14;
+// The switch on the floor: a red button on a plate. It sinks once it has been pressed, and a ring pulses around it
+// until then.
+function drawSwitch(ctx: CanvasRenderingContext2D, x: number, pressed: boolean, t: number): void {
   ctx.save();
-  ctx.strokeStyle = 'rgba(255, 230, 150, 0.6)';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
+  ctx.fillStyle = '#56606a';
   ctx.beginPath();
-  ctx.moveTo(x - s, cy - s);
-  ctx.lineTo(x + s, cy + s);
-  ctx.moveTo(x + s, cy - s);
-  ctx.lineTo(x - s, cy + s);
-  ctx.stroke();
+  ctx.roundRect(x - 20, FLOOR - 4, 40, 6, 3);
+  ctx.fill();
+  if (!pressed) {
+    ctx.strokeStyle = `rgba(255, 230, 150, ${0.3 + 0.3 * Math.sin(t * 4)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, FLOOR - 4, 22, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = pressed ? '#7a1d1d' : '#e74c3c';
+  ctx.beginPath();
+  ctx.ellipse(x, FLOOR - 4, 14, pressed ? 4 : 12, 0, Math.PI, 0);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -563,7 +568,7 @@ function drawDiscoBall(ctx: CanvasRenderingContext2D, x: number, disco: number, 
   const down = Math.min(1, disco / 0.6);
   const f = Math.min(up, down);
   if (f <= 0) return;
-  const cy = FLOOR + 28;
+  const cy = FLOOR - 4;
   const y = cy - (cy - 90) * f;
 
   // Light beams from the ball, turning.
