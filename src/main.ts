@@ -1,4 +1,154 @@
-// The page starts here. This line only shows that it is published.
-const app = document.querySelector<HTMLElement>('#app');
-if (app === null) throw new Error('Missing #app in index.html');
-app.textContent = 'Nothing here yet.';
+import './style.css';
+import { draw } from './draw.ts';
+import { H, W, type Game, type Input, baublesLeft, newGame, step } from './game.ts';
+
+const BEST_KEY = 'feline-havoc-best';
+const LEFT = ['ArrowLeft', 'KeyA'];
+const RIGHT = ['ArrowRight', 'KeyD'];
+const DOWN = ['ArrowDown', 'KeyS'];
+const JUMP = ['ArrowUp', 'KeyW', 'Space'];
+const KEYS_WE_USE = [...LEFT, ...RIGHT, ...DOWN, ...JUMP];
+
+function need<T extends Element>(selector: string): T {
+  const el = document.querySelector<T>(selector);
+  if (!el) throw new Error(`Missing ${selector}`);
+  return el;
+}
+
+const canvas = need<HTMLCanvasElement>('#stage');
+const context = canvas.getContext('2d');
+if (!context) throw new Error('No 2D canvas');
+const ctx: CanvasRenderingContext2D = context;
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+const overlay = need<HTMLElement>('#overlay');
+const hudLevel = need<HTMLElement>('#hud-level');
+const hudLeft = need<HTMLElement>('#hud-left');
+const hudScore = need<HTMLElement>('#hud-score');
+const caughtScore = need<HTMLElement>('#caught-score');
+const caughtBest = need<HTMLElement>('#caught-best');
+const wonScore = need<HTMLElement>('#won-score');
+const wonBest = need<HTMLElement>('#won-best');
+
+function readBest(): number {
+  try {
+    return Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(score: number): number {
+  const best = Math.max(readBest(), score);
+  try {
+    localStorage.setItem(BEST_KEY, String(best));
+  } catch {
+    // Private mode or no storage: the best score just lasts this visit.
+  }
+  return best;
+}
+
+let game: Game = newGame(0, 0, 'title');
+const input: Input = { left: false, right: false, down: false };
+let jumpPressed = false;
+let shownOverlay: string | null = null;
+let bestThisRun = readBest();
+
+// Enter and Space move on from the title, the level-done card, or the end cards once the caught animation has played.
+function canAdvance(g: Game): boolean {
+  if (g.phase === 'title' || g.phase === 'levelDone' || g.phase === 'won') return true;
+  return g.phase === 'caught' && g.caughtT > 1.8;
+}
+
+function advance(): void {
+  if (game.phase === 'title') {
+    game.phase = 'playing';
+    return;
+  }
+  if (game.phase === 'levelDone') {
+    game = newGame(game.levelIndex + 1, game.score);
+    return;
+  }
+  game = newGame(0, 0);
+}
+
+function setInput(code: string, down: boolean): void {
+  if (LEFT.includes(code)) input.left = down;
+  if (RIGHT.includes(code)) input.right = down;
+  if (DOWN.includes(code)) input.down = down;
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!KEYS_WE_USE.includes(e.code) && e.code !== 'Enter') return;
+  e.preventDefault();
+  if ((e.code === 'Enter' || e.code === 'Space') && canAdvance(game)) {
+    if (!e.repeat) advance();
+    return;
+  }
+  if (e.repeat) return;
+  setInput(e.code, true);
+  if (JUMP.includes(e.code)) jumpPressed = true;
+});
+
+window.addEventListener('keyup', (e) => setInput(e.code, false));
+window.addEventListener('blur', () => {
+  input.left = false;
+  input.right = false;
+  input.down = false;
+});
+
+overlay.addEventListener('click', (e) => {
+  const target = e.target as HTMLElement;
+  if (target.closest('[data-action="advance"]')) advance();
+});
+canvas.addEventListener('click', () => {
+  if (canAdvance(game)) advance();
+});
+
+function overlayKey(g: Game): string | null {
+  if (g.phase === 'title') return 'title';
+  if (g.phase === 'levelDone') return 'levelDone';
+  if (g.phase === 'won') return 'won';
+  if (g.phase === 'caught' && g.caughtT > 1.8) return 'caught';
+  return null;
+}
+
+function syncOverlay(g: Game): void {
+  const key = overlayKey(g);
+  if (key === shownOverlay) return;
+  shownOverlay = key;
+  overlay.hidden = key === null;
+  for (const section of overlay.querySelectorAll<HTMLElement>('[data-key]')) {
+    section.hidden = section.dataset.key !== key;
+  }
+  if (key === 'caught' || key === 'won') {
+    bestThisRun = saveBest(g.score);
+    const scoreEl = key === 'caught' ? caughtScore : wonScore;
+    const bestEl = key === 'caught' ? caughtBest : wonBest;
+    scoreEl.textContent = String(g.score);
+    bestEl.textContent = String(bestThisRun);
+  }
+}
+
+function syncHud(g: Game): void {
+  hudLevel.textContent = `Level ${g.levelIndex + 1} · ${g.level.name}`;
+  hudLeft.textContent = `Left / Pozostało: ${baublesLeft(g)}`;
+  hudScore.textContent = `Score / Wynik: ${g.score} · Best / Najlepszy: ${Math.max(bestThisRun, g.score)}`;
+}
+
+let last = performance.now();
+function frame(now: number): void {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  step(game, input, jumpPressed, dt);
+  jumpPressed = false;
+  draw(ctx, game);
+  syncOverlay(game);
+  syncHud(game);
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);

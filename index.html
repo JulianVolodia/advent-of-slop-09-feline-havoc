@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>Feline havoc</title>
+    <meta name="description" content="Made for Advent of AI Slop, December 2026. A cat walks paper chains, pops the baubles and keeps out of sight while people walk past." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Feline havoc" />
+    <meta property="og:description" content="A cat walks paper chains, pops the baubles and keeps out of sight while people walk past." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -16,7 +16,41 @@
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
+    <advent-badge day="9" name="Feline havoc"></advent-badge>
+    <main id="app">
+      <div class="stage">
+        <canvas id="stage" role="img" aria-label="A cat on paper chains, with people walking past in front"></canvas>
+        <div class="hud">
+          <span id="hud-level"></span>
+          <span id="hud-left"></span>
+          <span id="hud-score"></span>
+        </div>
+        <div id="overlay" class="overlay" hidden>
+          <section class="card" data-key="title">
+            <h1>Feline havoc <small>Kocia rozróbka</small></h1>
+            <p>The cat walks the paper chains and pops every bauble. People walk past in front. Hide behind a present, or stay up on the chains, or they grab the cat.</p>
+            <p>Kot chodzi po papierowych łańcuchach i strąca bombki. Ludzie przechodzą z przodu. Schowaj się za prezentem albo zostań wysoko na łańcuchach, inaczej cię złapią.</p>
+            <p class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> move · <kbd>Space</kbd> / <kbd>↑</kbd> jump · <kbd>↓</kbd> / <kbd>S</kbd> hide</p>
+            <button type="button" data-action="advance">Start / Start</button>
+          </section>
+          <section class="card" data-key="levelDone" hidden>
+            <h1>Level done <small>Poziom ukończony</small></h1>
+            <p>Every bauble is popped. Next floor, more people.</p>
+            <p>Wszystkie bombki strącone. Następne piętro, więcej ludzi.</p>
+            <button type="button" data-action="advance">Next / Dalej</button>
+          </section>
+          <section class="card" data-key="caught" hidden>
+            <h1>Spotted! <small>Złapana!</small></h1>
+            <p>Score / Wynik: <strong id="caught-score"></strong> · Best / Najlepszy: <strong id="caught-best"></strong></p>
+            <button type="button" data-action="advance">Play again / Jeszcze raz</button>
+          </section>
+          <section class="card" data-key="won" hidden>
+            <h1>All baubles down <small>Wszystkie bombki strącone</small></h1>
+            <p>Score / Wynik: <strong id="won-score"></strong> · Best / Najlepszy: <strong id="won-best"></strong></p>
+            <button type="button" data-action="advance">Play again / Jeszcze raz</button>
+          </section>
+        </div>
+      </div>
+    </main>
   </body>
 </html>

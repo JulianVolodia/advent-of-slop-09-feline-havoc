@@ -1,32 +1,33 @@
-# My Advent of AI Slop entry
+# Feline havoc
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A platform game for [Advent of AI Slop](https://advent-of-slop.quesma.com), day 9 (feline havoc). The cat walks along
+paper chains and pops the baubles (bombki) hanging on them. People walk past in the foreground, showing only their torso
+and arms. Hide behind a present while they pass; if they spot the cat on the floor, they grab it and the game ends.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+## Keys
 
-## Publishing
+- `←` `→` or `A` `D`: walk
+- `Space`, `↑` or `W`: jump
+- `↓` or `S` (hold): hide, when standing inside a present
+- `Enter`: start, or continue after a level or a game over
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+Clear a level by popping every bauble. Each level has more people, and they walk faster.
+The best score is kept in this browser.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Sources
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+None. Everything is drawn in code, and there are no pictures, sounds or fonts from elsewhere.
 
-## More
+## How it was made
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+With Claude Code, using Claude Haiku 5.5. The game is drawn on a canvas with plain TypeScript, Vite and no game library.
+Token count: not recorded.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## Run it
 
 ```sh
 pnpm install
 pnpm dev      # http://localhost:5173/
+pnpm test
 pnpm build
 ```
