@@ -73,6 +73,8 @@ function advance(): void {
     game = newGame(game.levelIndex + 1, game.score);
     return;
   }
+  // Starting again from the first level: the stamp may show again the first time the cat hides above the floor.
+  stampShown = false;
   game = newGame(0, 0);
 }
 
