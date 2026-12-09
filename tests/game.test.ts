@@ -208,3 +208,13 @@ test('standing on the X on level 2 starts a five second disco in which nobody sp
   step(g, none, false, 0.01);
   assert.equal(g.phase, 'caught');
 });
+
+test('on level 1 holding down hides the cat on the floor', () => {
+  const g = newGame(0);
+  g.spawnIn = 999;
+  g.cat.x = 500;
+  g.cat.y = FLOOR;
+  g.cat.grounded = true;
+  step(g, { ...none, down: true }, false, 0.01);
+  assert.equal(g.cat.hidden, true);
+});
