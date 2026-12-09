@@ -32,6 +32,8 @@ export type Cat = {
   facing: 1 | -1;
   moving: boolean;
   walk: number;
+  // Sitting inside a present on a level that has boxes. It stays hidden there until it jumps out.
+  inBox: boolean;
 };
 export type Person = { x: number; dir: 1 | -1; speed: number; coat: string; phase: number; grab: boolean };
 export type Bauble = { x: number; y: number; popped: boolean; color: string };
@@ -111,7 +113,19 @@ export function clamp(v: number, lo: number, hi: number): number {
 // The highest surface the cat's feet can be on at this x: the floor or a garland whose top is at this height.
 export function isSupported(level: Level, cx: number, y: number): boolean {
   if (Math.abs(y - FLOOR) < EPS) return true;
+  if (boxAt(level, cx, y) !== null) return true;
   return level.garlands.some((g) => Math.abs(y - g.y) < EPS && cx >= g.x1 && cx <= g.x2);
+}
+
+// The top of a present: the cat can land on it only from above, and then it is inside the box.
+export function boxTop(p: Present): number {
+  return FLOOR - p.w * 0.8;
+}
+
+// The present the cat is sitting in at this height, on a level that has boxes.
+export function boxAt(level: Level, cx: number, y: number): Present | null {
+  if (!level.boxes) return null;
+  return level.presents.find((p) => cx >= p.x && cx <= p.x + p.w && Math.abs(y - boxTop(p)) < EPS) ?? null;
 }
 
 // A falling cat lands on the first surface its feet pass through (prev to next, going down).
@@ -122,6 +136,9 @@ export function landingY(level: Level, cx: number, prev: number, next: number): 
   };
   consider(FLOOR);
   for (const g of level.garlands) if (cx >= g.x1 && cx <= g.x2) consider(g.y);
+  if (level.boxes) {
+    for (const p of level.presents) if (cx >= p.x && cx <= p.x + p.w) consider(boxTop(p));
+  }
   return best;
 }
 
@@ -152,7 +169,7 @@ export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing',
     levelIndex,
     level,
     phase,
-    cat: { x: 100, y: FLOOR, vy: 0, grounded: true, hidden: false, facing: 1, moving: false, walk: 0 },
+    cat: { x: 100, y: FLOOR, vy: 0, grounded: true, hidden: false, facing: 1, moving: false, walk: 0, inBox: false },
     baubles: baublesFor(level.garlands),
     people: [],
     spawnIn: 3,
@@ -239,8 +256,14 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
 
   const { cat, level } = g;
 
-  // Hiding: hold Down while standing on any chain or on the floor. The cat crouches out of sight.
-  cat.hidden = input.down && cat.grounded;
+  // A cat in a box jumps out of it; otherwise it stays hidden there.
+  if (cat.inBox && jumpPressed) {
+    cat.inBox = false;
+    cat.grounded = false;
+    cat.vy = -JUMP_SPEED;
+  }
+  // Hiding: hold Down while standing on a chain or on the floor, and the cat vanishes. In a box it stays hidden.
+  cat.hidden = cat.inBox || (input.down && cat.grounded);
 
   // Walking.
   const dir = cat.hidden ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -268,6 +291,7 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
         cat.y = s;
         cat.vy = 0;
         cat.grounded = true;
+        cat.inBox = boxAt(level, cat.x, s) !== null;
       }
     }
   }

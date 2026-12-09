@@ -20,6 +20,8 @@ export type Level = {
   theme: Theme;
   garlands: readonly Garland[];
   presents: readonly Present[];
+  // On a level with boxes the cat can drop from a chain into a present and hide inside it. Otherwise presents are only decoration.
+  boxes: boolean;
   // Seconds between two people walking past: from, to.
   peopleDelay: readonly [number, number];
   // Pixels per second that a person walks at.
@@ -43,11 +45,13 @@ export const LEVELS: readonly Level[] = [
       { x1: 560, x2: 820, y: 220 },
       { x1: 700, x2: 920, y: 140 },
     ],
+    // Each box sits under the end of a chain, so the cat can drop into it from there.
     presents: [
-      { x: 150, w: 70 },
-      { x: 470, w: 80 },
-      { x: 800, w: 70 },
+      { x: 270, w: 80 },
+      { x: 610, w: 80 },
+      { x: 780, w: 70 },
     ],
+    boxes: true,
     peopleDelay: [7, 11],
     personSpeed: 80,
   },
@@ -74,6 +78,7 @@ export const LEVELS: readonly Level[] = [
       { x: 420, w: 70 },
       { x: 660, w: 80 },
     ],
+    boxes: false,
     peopleDelay: [5, 8],
     personSpeed: 100,
   },
@@ -102,6 +107,7 @@ export const LEVELS: readonly Level[] = [
       { x: 560, w: 70 },
       { x: 840, w: 60 },
     ],
+    boxes: false,
     peopleDelay: [3.5, 5.5],
     personSpeed: 120,
   },

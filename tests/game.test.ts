@@ -32,13 +32,30 @@ test('level 1 has eleven baubles on the chains', () => {
   assert.equal(baublesLeft(newGame(0)), 11);
 });
 
-test('holding down inside a present hides the cat and stops it walking', () => {
+test('on level 1 a cat walking off the end of a chain drops into the box below and hides there', () => {
   const g = newGame(0);
+  g.spawnIn = 999;
   const p = level0.presents[0]!;
-  g.cat.x = p.x + p.w / 2;
-  step(g, { ...none, down: true, right: true }, false, 0.1);
+  const chain = level0.garlands[0]!;
+  // Chain 1 ends at x 300; the box sits under 270 to 350. Walk right to the edge, then let the cat fall.
+  g.cat.x = chain.x2 - 4;
+  g.cat.y = chain.y;
+  g.cat.grounded = true;
+  for (let i = 0; i < 8; i++) step(g, { ...none, right: true }, false, 0.01);
+  for (let i = 0; i < 60; i++) step(g, none, false, 0.01);
+  assert.equal(g.cat.inBox, true);
   assert.equal(g.cat.hidden, true);
-  assert.equal(g.cat.x, p.x + p.w / 2);
+  assert.ok(Math.abs(g.cat.y - (FLOOR - p.w * 0.8)) < 1e-6);
+  step(g, none, true, 0.01);
+  assert.equal(g.cat.inBox, false);
+  assert.ok(g.cat.vy < 0);
+});
+
+test('presents are landing spots only on level 1', () => {
+  const p = level0.presents[0]!;
+  const top = FLOOR - p.w * 0.8;
+  assert.equal(landingY(level0, p.x + p.w / 2, top - 10, top + 5), top);
+  assert.notEqual(landingY(LEVELS[1]!, p.x + p.w / 2, top - 10, top + 5), top);
 });
 
 test('a person passing the cat on the floor catches it when the cat is not hidden', () => {
@@ -50,13 +67,16 @@ test('a person passing the cat on the floor catches it when the cat is not hidde
   assert.equal(g.phase, 'caught');
 });
 
-test('a person passing does not catch the cat while it hides in a present', () => {
+test('a person passing does not catch the cat while it sits in a box', () => {
   const g = newGame(0);
   g.spawnIn = 999;
   const p = level0.presents[1]!;
   g.cat.x = p.x + p.w / 2;
+  g.cat.y = FLOOR - p.w * 0.8;
+  g.cat.grounded = true;
+  g.cat.inBox = true;
   g.people.push({ x: g.cat.x, dir: 1, speed: 80, coat: '#000', phase: 0, grab: false });
-  step(g, { ...none, down: true }, false, 0.01);
+  step(g, none, false, 0.01);
   assert.equal(g.phase, 'playing');
 });
 

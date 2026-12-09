@@ -133,7 +133,7 @@ function drawRoom(ctx: CanvasRenderingContext2D, theme: Theme, t: number): void 
 function drawParlour(ctx: CanvasRenderingContext2D, t: number): void {
   drawWindow(ctx, 400, 36, 180, 150, '#5b4a7a');
 
-  const fx = 640;
+  const fx = 380;
   const fy = 300;
   ctx.fillStyle = '#5a2e26';
   ctx.fillRect(fx, fy, 120, FLOOR - fy);
@@ -278,7 +278,7 @@ function drawPresents(ctx: CanvasRenderingContext2D, level: Level, cat: Cat): vo
     ctx.ellipse(pr.x + pr.w / 2 - 9, top - 3, 9, 6, -0.4, 0, Math.PI * 2);
     ctx.ellipse(pr.x + pr.w / 2 + 9, top - 3, 9, 6, 0.4, 0, Math.PI * 2);
     ctx.fill();
-    if (cat.hidden && presentAt(level, cat.x) === pr) drawPeekingHead(ctx, cat.x, top);
+    if (cat.inBox && presentAt(level, cat.x) === pr) drawPeekingHead(ctx, cat.x, top);
   });
 }
 
@@ -353,10 +353,9 @@ function drawParticle(ctx: CanvasRenderingContext2D, p: Particle): void {
 }
 
 // The cat: a walk cycle from the legs and the tail; facing follows the direction it moved last.
-// Hidden in a present the cat is not drawn (only its peeking head is). Hidden anywhere else it shows as a faint outline.
+// Hidden, the cat is not drawn at all: it has really vanished. In a box only its peeking head shows.
 function catAlpha(g: Game): number {
-  if (!g.cat.hidden) return 1;
-  return presentAt(g.level, g.cat.x) !== null ? 0 : 0.3;
+  return g.cat.hidden ? 0 : 1;
 }
 
 function drawCat(ctx: CanvasRenderingContext2D, c: Cat, t: number, alpha: number): void {

@@ -223,7 +223,8 @@ const stamp = need<HTMLElement>('#stamp');
 let stampShown = false;
 function checkStamp(g: Game): void {
   if (stampShown || g.phase !== 'playing') return;
-  if (!g.cat.hidden || Math.abs(g.cat.y - FLOOR) < 0.5) return;
+  // Only when the cat really vanishes above the floor: not when it sits in a box, and not on the floor.
+  if (!g.cat.hidden || g.cat.inBox || Math.abs(g.cat.y - FLOOR) < 0.5) return;
   stampShown = true;
   stamp.hidden = false;
   window.setTimeout(() => {
