@@ -124,6 +124,7 @@ function syncOverlay(g: Game): void {
   for (const section of overlay.querySelectorAll<HTMLElement>('[data-key]')) {
     section.hidden = section.dataset.key !== key;
   }
+  if (key === 'levelDone') need<HTMLElement>('#level-score').textContent = String(g.score);
   if (key === 'caught' || key === 'won') {
     bestThisRun = saveBest(g.score);
     const scoreEl = key === 'caught' ? caughtScore : wonScore;

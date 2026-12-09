@@ -104,3 +104,16 @@ test('popping every bauble ends a level and moves on to the next one', () => {
   step(g, none, false, 0.01);
   assert.equal(g.phase, 'levelDone');
 });
+
+test('the score carries into the next level', () => {
+  const g = newGame(0);
+  g.spawnIn = 999;
+  for (const b of g.baubles) b.popped = true;
+  g.score = 110;
+  step(g, none, false, 0.01);
+  assert.equal(g.phase, 'levelDone');
+  const next = newGame(g.levelIndex + 1, g.score);
+  assert.equal(next.levelIndex, 1);
+  assert.equal(next.score, 110);
+  assert.equal(next.phase, 'playing');
+});
