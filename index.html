@@ -23,6 +23,7 @@
         <div id="stamp" class="stamp" hidden>Christmas' Egg xD</div>
         <div class="hud">
           <span id="hud-level"></span>
+          <span id="hud-time"></span>
           <span id="hud-left"></span>
           <span id="hud-score"></span>
         </div>
@@ -38,7 +39,7 @@
             <h1>Level done <small>Poziom ukończony</small></h1>
             <p>Every bauble is popped. Next floor, more people. Score carries on.</p>
             <p>Wszystkie bombki strącone. Następne piętro, więcej ludzi. Wynik idzie dalej.</p>
-            <p>Score / Wynik: <strong id="level-score"></strong></p>
+            <p>Time / Czas: <strong id="level-time"></strong> · Score / Wynik: <strong id="level-score"></strong></p>
             <button type="button" data-action="advance">Next / Dalej</button>
           </section>
           <section class="card" data-key="caught" hidden>
@@ -48,6 +49,7 @@
           </section>
           <section class="card" data-key="won" hidden>
             <h1>All three floors cleared! <small>Wszystkie trzy poziomy ukończone!</small></h1>
+            <p>Time / Czas: <strong id="won-time"></strong> · Best time / Najlepszy czas: <strong id="won-best-time"></strong></p>
             <p>Score / Wynik: <strong id="won-score"></strong> · Best / Najlepszy: <strong id="won-best"></strong></p>
             <button type="button" data-action="advance">Play again / Jeszcze raz</button>
           </section>

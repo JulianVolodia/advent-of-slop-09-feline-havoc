@@ -148,3 +148,14 @@ test('the win screen keeps confetti falling until a new game starts', () => {
   assert.ok(g.confetti.length > 0);
   assert.equal(g.phase, 'won');
 });
+
+test('the run time counts only while playing and carries into the next level', () => {
+  const g = newGame(0);
+  g.spawnIn = 999;
+  for (let i = 0; i < 10; i++) step(g, none, false, 0.1);
+  assert.ok(Math.abs(g.elapsed - 1) < 1e-9);
+  g.phase = 'caught';
+  step(g, none, false, 0.5);
+  assert.ok(Math.abs(g.elapsed - 1) < 1e-9);
+  assert.equal(newGame(1, 0, 'playing', 5).elapsed, 5);
+});

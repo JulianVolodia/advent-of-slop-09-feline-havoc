@@ -51,6 +51,8 @@ export type Game = {
   grabber: Person | null;
   time: number;
   confetti: Confetti[];
+  // Seconds played in this run, over all levels so far. Stops while the cat is caught or a card is shown.
+  elapsed: number;
 };
 
 // Pieces of paper that fall after the last level, until the player plays again.
@@ -143,7 +145,7 @@ export function baublesFor(garlands: readonly Garland[]): Bauble[] {
   return out;
 }
 
-export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing'): Game {
+export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing', elapsed = 0): Game {
   const level = LEVELS[levelIndex];
   if (!level) throw new Error(`No level ${levelIndex}`);
   return {
@@ -160,6 +162,7 @@ export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing')
     grabber: null,
     time: 0,
     confetti: [],
+    elapsed,
   };
 }
 
@@ -227,6 +230,7 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
   g.time += dt;
   updateParticles(g, dt);
   if (g.phase === 'won') updateConfetti(g, dt);
+  if (g.phase === 'playing') g.elapsed += dt;
   if (g.phase === 'caught') {
     updateCaught(g, dt);
     return;

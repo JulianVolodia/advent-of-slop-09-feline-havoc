@@ -4,6 +4,7 @@ import { H, W, type Game, type Input, baublesLeft, newGame, step } from './game.
 import { FLOOR } from './levels.ts';
 
 const BEST_KEY = 'feline-havoc-best';
+const BEST_TIME_KEY = 'feline-havoc-best-time';
 const LEFT = ['ArrowLeft', 'KeyA'];
 const RIGHT = ['ArrowRight', 'KeyD'];
 const DOWN = ['ArrowDown', 'KeyS'];
@@ -33,6 +34,10 @@ const caughtScore = need<HTMLElement>('#caught-score');
 const caughtBest = need<HTMLElement>('#caught-best');
 const wonScore = need<HTMLElement>('#won-score');
 const wonBest = need<HTMLElement>('#won-best');
+const hudTime = need<HTMLElement>('#hud-time');
+const levelTime = need<HTMLElement>('#level-time');
+const wonTime = need<HTMLElement>('#won-time');
+const wonBestTime = need<HTMLElement>('#won-best-time');
 
 function readBest(): number {
   try {
@@ -50,6 +55,33 @@ function saveBest(score: number): number {
     // Private mode or no storage: the best score just lasts this visit.
   }
   return best;
+}
+
+// The best time is the shortest time to clear all levels. 0 means no run has been finished yet.
+function readBestTime(): number {
+  try {
+    return Number(localStorage.getItem(BEST_TIME_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestTime(seconds: number): number {
+  const prev = readBestTime();
+  const best = prev === 0 ? seconds : Math.min(prev, seconds);
+  try {
+    localStorage.setItem(BEST_TIME_KEY, String(best));
+  } catch {
+    // No storage: the best time lasts this visit.
+  }
+  return best;
+}
+
+// Minutes, seconds and tenths: 1:05.3.
+function fmtTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = (seconds % 60).toFixed(1).padStart(4, '0');
+  return `${m}:${s}`;
 }
 
 let game: Game = newGame(0, 0, 'title');
@@ -70,7 +102,7 @@ function advance(): void {
     return;
   }
   if (game.phase === 'levelDone') {
-    game = newGame(game.levelIndex + 1, game.score);
+    game = newGame(game.levelIndex + 1, game.score, 'playing', game.elapsed);
     return;
   }
   // Starting again from the first level: the stamp may show again the first time the cat hides above the floor.
@@ -161,8 +193,15 @@ function syncOverlay(g: Game): void {
   for (const section of overlay.querySelectorAll<HTMLElement>('[data-key]')) {
     section.hidden = section.dataset.key !== key;
   }
-  if (key === 'levelDone') need<HTMLElement>('#level-score').textContent = String(g.score);
-  if (key === 'won') playFanfare();
+  if (key === 'levelDone') {
+    need<HTMLElement>('#level-score').textContent = String(g.score);
+    levelTime.textContent = fmtTime(g.elapsed);
+  }
+  if (key === 'won') {
+    playFanfare();
+    wonTime.textContent = fmtTime(g.elapsed);
+    wonBestTime.textContent = fmtTime(saveBestTime(g.elapsed));
+  }
   if (key === 'caught' || key === 'won') {
     bestThisRun = saveBest(g.score);
     const scoreEl = key === 'caught' ? caughtScore : wonScore;
@@ -173,6 +212,7 @@ function syncOverlay(g: Game): void {
 }
 
 function syncHud(g: Game): void {
+  hudTime.textContent = `Time / Czas: ${fmtTime(g.elapsed)}`;
   hudLevel.textContent = `Level ${g.levelIndex + 1} · ${g.level.name}`;
   hudLeft.textContent = `Left / Pozostało: ${baublesLeft(g)}`;
   hudScore.textContent = `Score / Wynik: ${g.score} · Best / Najlepszy: ${Math.max(bestThisRun, g.score)}`;
