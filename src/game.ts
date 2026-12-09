@@ -16,6 +16,7 @@ export const SPOT_RANGE = 90;
 // People come in from this far off screen.
 const ENTRY_MARGIN = 150;
 export const CAUGHT_TIME = 1.2;
+export const DISCO_TIME = 5;
 
 export const BAUBLE_COLORS = ['#e74c3c', '#f4d03f', '#3498db', '#ecf0f1', '#9b59b6'];
 export const COATS = ['#8c2f39', '#2d5f4a', '#3b3f7a', '#6b4226'];
@@ -55,6 +56,9 @@ export type Game = {
   confetti: Confetti[];
   // Seconds played in this run, over all levels so far. Stops while the cat is caught or a card is shown.
   elapsed: number;
+  // Seconds of disco left. While it runs people dance and cannot spot the cat.
+  disco: number;
+  discoDone: boolean;
 };
 
 // Pieces of paper that fall after the last level, until the player plays again.
@@ -180,6 +184,8 @@ export function newGame(levelIndex: number, score = 0, phase: Phase = 'playing',
     time: 0,
     confetti: [],
     elapsed,
+    disco: 0,
+    discoDone: false,
   };
 }
 
@@ -248,6 +254,7 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
   updateParticles(g, dt);
   if (g.phase === 'won') updateConfetti(g, dt);
   if (g.phase === 'playing') g.elapsed += dt;
+  if (g.phase === 'playing' && g.disco > 0) g.disco = Math.max(0, g.disco - dt);
   if (g.phase === 'caught') {
     updateCaught(g, dt);
     return;
@@ -326,8 +333,15 @@ export function step(g: Game, input: Input, jumpPressed: boolean, dt: number): v
   }
   g.people = g.people.filter((p) => p.x > -ENTRY_MARGIN - 50 && p.x < W + ENTRY_MARGIN + 50);
 
-  // Spotted: anywhere, not hidden, and a person passes right by.
-  if (!cat.hidden) {
+  // The X on the floor: standing on it wakes the disco ball, once per run.
+  const secret = level.secret;
+  if (secret && !g.discoDone && cat.grounded && Math.abs(cat.y - FLOOR) < EPS && Math.abs(cat.x - secret.x) < 20) {
+    g.discoDone = true;
+    g.disco = DISCO_TIME;
+  }
+
+  // Spotted: anywhere, not hidden, and a person passes right by. Nobody spots the cat during the disco.
+  if (!cat.hidden && g.disco === 0) {
     const spotter = g.people.find((p) => !p.grab && Math.abs(p.x - cat.x) < SPOT_RANGE);
     if (spotter) {
       spotter.grab = true;

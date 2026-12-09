@@ -1,6 +1,6 @@
 // Everything on the canvas. The rules live in game.ts; this only shows them.
 import { FLOOR, type Garland, type Level, type Theme } from './levels.ts';
-import { H, W, type Bauble, type Cat, type Confetti, type Game, type Particle, type Person, incomingEdge, pick, presentAt } from './game.ts';
+import { DISCO_TIME, H, W, type Bauble, type Cat, type Confetti, type Game, type Particle, type Person, incomingEdge, pick, presentAt } from './game.ts';
 
 const ORANGE = '#e9913f';
 const ORANGE_DARK = '#b5612a';
@@ -15,13 +15,15 @@ export function draw(ctx: CanvasRenderingContext2D, g: Game): void {
   ctx.clearRect(0, 0, W, H);
   drawRoom(ctx, g.level.theme, g.time);
   drawFloor(ctx, g.level.theme);
+  if (g.level.secret) drawSecretX(ctx, g.level.secret.x);
   drawPresents(ctx, g.level, g.cat);
   for (const garland of g.level.garlands) drawGarland(ctx, garland);
   for (const b of g.baubles) if (!b.popped) drawBauble(ctx, b, g.time);
   for (const p of g.particles) drawParticle(ctx, p);
   // While someone is grabbing the cat it is drawn over them; otherwise the people walk in front of it.
   if (g.phase !== 'caught') drawCat(ctx, g.cat, g.time, catAlpha(g));
-  for (const p of g.people) drawPerson(ctx, p, g.cat, g.phase === 'caught');
+  if (g.disco > 0) drawDisco(ctx, g);
+  for (const p of g.people) drawPerson(ctx, p, g.cat, g.phase === 'caught', g.disco > 0, g.time);
   if (g.phase === 'caught') drawCat(ctx, g.cat, g.time, 1);
   const edge = incomingEdge(g);
   if (edge !== null && g.phase === 'playing') drawWarning(ctx, edge, g.time);
@@ -455,13 +457,23 @@ function drawCat(ctx: CanvasRenderingContext2D, c: Cat, t: number, alpha: number
 }
 
 // A person from the front, cut off: only the torso and the arms are in the picture, the head is above the top and the legs below.
-function drawPerson(ctx: CanvasRenderingContext2D, p: Person, cat: Cat, caught: boolean): void {
+function drawPerson(
+  ctx: CanvasRenderingContext2D,
+  p: Person,
+  cat: Cat,
+  caught: boolean,
+  dancing: boolean,
+  t: number,
+): void {
   const shoulderY = PEOPLE_TOP + 16;
   const armLength = 190;
   const swing = p.grab ? 0 : Math.sin(p.phase) * 0.45;
+  // During the disco both arms go up and wave.
+  const leftAngle = dancing ? -(2.5 + 0.4 * Math.sin(t * 8 + 1)) : -swing;
+  const rightAngle = dancing ? 2.5 + 0.4 * Math.sin(t * 8) : swing;
   const arms: Array<{ sx: number; angle: number; grab: boolean }> = [
-    { sx: p.x - 62, angle: -swing, grab: false },
-    { sx: p.x + 62, angle: swing, grab: p.grab && caught },
+    { sx: p.x - 62, angle: leftAngle, grab: false },
+    { sx: p.x + 62, angle: rightAngle, grab: p.grab && caught },
   ];
 
   for (const arm of arms) {
@@ -507,6 +519,88 @@ function drawPerson(ctx: CanvasRenderingContext2D, p: Person, cat: Cat, caught: 
     ctx.arc(p.x, by, 5, 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+// The X on the floor, with the disco ball hidden under it.
+function drawSecretX(ctx: CanvasRenderingContext2D, x: number): void {
+  const cy = FLOOR + 28;
+  const s = 14;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 230, 150, 0.6)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - s, cy - s);
+  ctx.lineTo(x + s, cy + s);
+  ctx.moveTo(x + s, cy - s);
+  ctx.lineTo(x - s, cy + s);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The disco: the whole room takes on shifting colours, coloured spots dance over the walls and the floor, and the
+// ball turns on its way up and down.
+function drawDisco(ctx: CanvasRenderingContext2D, g: Game): void {
+  const t = g.time;
+  ctx.save();
+  ctx.fillStyle = `hsla(${(t * 120) % 360}, 100%, 55%, 0.16)`;
+  ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 97 + t * 140 * (1 + (i % 3) * 0.4)) % W;
+    const y = (i * 61 + Math.sin(t * 2 + i) * 40 + 90) % (H - 40);
+    ctx.fillStyle = `hsla(${(i * 47 + t * 200) % 360}, 100%, 60%, 0.35)`;
+    ctx.beginPath();
+    ctx.arc(x, y, 18 + (i % 4) * 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  if (g.level.secret) drawDiscoBall(ctx, g.level.secret.x, g.disco, t);
+}
+
+// The ball rises from under the X over the first 0.6 s and sinks back over the last 0.6 s.
+function drawDiscoBall(ctx: CanvasRenderingContext2D, x: number, disco: number, t: number): void {
+  const up = Math.min(1, (DISCO_TIME - disco) / 0.6);
+  const down = Math.min(1, disco / 0.6);
+  const f = Math.min(up, down);
+  if (f <= 0) return;
+  const cy = FLOOR + 28;
+  const y = cy - (cy - 90) * f;
+
+  // Light beams from the ball, turning.
+  ctx.save();
+  ctx.translate(x, y);
+  for (let i = 0; i < 12; i++) {
+    const a = t * 0.8 + (i * Math.PI * 2) / 12;
+    ctx.fillStyle = `hsla(${(t * 90 + i * 30) % 360}, 100%, 60%, 0.22)`;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(a - 0.08) * 900, Math.sin(a - 0.08) * 900);
+    ctx.lineTo(Math.cos(a + 0.08) * 900, Math.sin(a + 0.08) * 900);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // The ball with its mirror tiles, which turn.
+  const r = 26;
+  ctx.fillStyle = '#cfd8dc';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  for (let lat = -60; lat <= 60; lat += 30) {
+    for (let k = 0; k < 8; k++) {
+      const lon = t * 1.2 + (k * Math.PI * 2) / 8;
+      if (Math.cos(lon) <= 0) continue;
+      const px = x + r * Math.cos((lat * Math.PI) / 180) * Math.sin(lon);
+      const py = y + r * Math.sin((lat * Math.PI) / 180);
+      ctx.fillStyle = `hsla(${(k * 45 + t * 60) % 360}, 60%, 70%, 0.9)`;
+      ctx.fillRect(px - 3, py - 3, 6, 6);
+    }
+  }
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.beginPath();
+  ctx.arc(x - 8, y - 8, 4, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 // A warning at the edge where someone is about to walk in: a pulsing bar along the edge and an arrow pointing in.

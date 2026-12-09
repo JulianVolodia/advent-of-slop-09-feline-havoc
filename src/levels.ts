@@ -22,6 +22,8 @@ export type Level = {
   presents: readonly Present[];
   // On a level with boxes the cat can drop from a chain into a present and hide inside it. Otherwise presents are only decoration.
   boxes: boolean;
+  // A spot on the floor marked with an X. Standing on it wakes a hidden disco ball, once per run.
+  secret: { x: number } | null;
   // Seconds between two people walking past: from, to.
   peopleDelay: readonly [number, number];
   // Pixels per second that a person walks at.
@@ -52,6 +54,7 @@ export const LEVELS: readonly Level[] = [
       { x: 780, w: 70 },
     ],
     boxes: true,
+    secret: null,
     peopleDelay: [7, 11],
     personSpeed: 80,
   },
@@ -79,6 +82,7 @@ export const LEVELS: readonly Level[] = [
       { x: 660, w: 80 },
     ],
     boxes: false,
+    secret: { x: 560 },
     peopleDelay: [5, 8],
     personSpeed: 100,
   },
@@ -108,6 +112,7 @@ export const LEVELS: readonly Level[] = [
       { x: 840, w: 60 },
     ],
     boxes: false,
+    secret: null,
     peopleDelay: [3.5, 5.5],
     personSpeed: 120,
   },

@@ -190,3 +190,21 @@ test('the run time counts only while playing and carries into the next level', (
   assert.ok(Math.abs(g.elapsed - 1) < 1e-9);
   assert.equal(newGame(1, 0, 'playing', 5).elapsed, 5);
 });
+
+test('standing on the X on level 2 starts a five second disco in which nobody spots the cat', () => {
+  const g = newGame(1);
+  g.spawnIn = 999;
+  g.cat.x = LEVELS[1]!.secret!.x;
+  g.cat.y = FLOOR;
+  g.cat.grounded = true;
+  step(g, none, false, 0.01);
+  assert.equal(g.discoDone, true);
+  assert.ok(Math.abs(g.disco - 5) < 0.05);
+  g.people.push({ x: g.cat.x, dir: 1, speed: 0, coat: '#000', phase: 0, grab: false });
+  step(g, none, false, 0.01);
+  assert.equal(g.phase, 'playing');
+  step(g, none, false, 5);
+  assert.equal(g.disco, 0);
+  step(g, none, false, 0.01);
+  assert.equal(g.phase, 'caught');
+});
